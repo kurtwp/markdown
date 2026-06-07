@@ -70,7 +70,7 @@ Then open `http://localhost:8000/editor.html` in your browser.
 
 **Kurt** - [@kurtwp](https://github.com/kurtwp)
 
-Project Link: [2D Template Generator](https://pasewaldt.com/markdown)
+Project Link: [Markdown Editor](https://pasewaldt.com/markdown)
 
 > [!TIP]
 > Use `Ctrl+S` to quickly download your document as a `.md` file!
