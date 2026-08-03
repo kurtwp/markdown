@@ -26,28 +26,42 @@ A lightweight, Markdown editor with live preview, modular architecture, and a fo
 
 ### Prerequisites
 - A modern web browser.
-- A local web server (to handle ES Module imports).
+- Node.js or Python for a local web server.
 
 ### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/user/markdown-editor.git
+   git clone https://github.com/kurtwp/markdown.git
    ```
 2. Navigate to the project directory:
    ```bash
-   cd markdown-editor
+   cd markdown
+   ```
+3. Install dependencies (optional):
+   ```bash
+   npm install
    ```
 
 ### Usage
-The project uses ES Modules, therefore index.html must be run from a local server:
-```bash
-# Example using Python
-python -m http.server 8000
+The app uses ES Modules, so it should be served from a local web server.
 
-# Example using Node (serve)
-npx serve .
+```bash
+# Start the built-in project server
+npm start
 ```
-Then open `http://localhost:8000/editor.html` in your browser.
+
+Then open `http://localhost:4173` in your browser.
+
+If you prefer Python:
+
+```bash
+python3 -m http.server 4173
+```
+
+## 🧪 Scripts
+- `npm start` — start a local server at `http://localhost:4173`
+- `npm run lint` — check JavaScript syntax in `src/`
+- `npm test` — run the lint script
 
 ## 📁 Project Structure
 ```text
