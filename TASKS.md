@@ -7,19 +7,18 @@
 ## Highest priority (easy + high impact)
 1. Add `package.json` with `type: module`, lint, and test scripts.
 2. Cache DOM references in setup functions to reduce repeated lookups.
-3. Remove or properly integrate unused code like `src/interactions/events.js`.
-4. Harden clipboard and clipboard-failure handling in `src/ui/editor.js` and `src/ui/toolbar.js`.
+3. Remove or properly integrate unused code like `src/interactions/events.js`. (completed)
+4. Harden clipboard and clipboard-failure handling in `src/ui/editor.js` and `src/ui/toolbar.js`. (completed)
 
 ## Medium priority (useful UX improvements)
-5. Improve find/replace:
 5. Improve find/replace: (completed)
     - case-sensitive mode
     - whole-word matching
     - regex option
     - highlight matches in preview
-6. Add keyboard shortcut help or a shortcuts overlay.
-7. Add save-as and open-recent file support.
-8. Persist theme and font preferences more reliably.
+6. Add keyboard shortcut help or a shortcuts overlay. (completed)
+7. Add save-as and open-recent file support. (completed)
+8. Persist theme and font preferences more reliably. (completed)
 
 ## Longer-term / more feature-rich
 9. Add scroll sync between editor and preview.

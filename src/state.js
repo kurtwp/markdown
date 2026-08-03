@@ -12,6 +12,8 @@ export const State = {
   viewMode: 'split',
   isDragging: false,
   saveTimer: null,
+  recentDocuments: [],
+  RECENT_KEY: 'md-editor-recent',
   
   history: [],
   historyIndex: -1,
@@ -100,6 +102,49 @@ export const State = {
     this.updateCursorPos();
   },
 
+  getRecentDocs() {
+    return this.recentDocuments.slice(0, 5);
+  },
+
+  addRecentDocument(name, content) {
+    if (!name) name = 'Untitled';
+    const entry = {
+      name,
+      content,
+      updated: Date.now()
+    };
+
+    this.recentDocuments = this.recentDocuments.filter(doc => doc.name !== name);
+    this.recentDocuments.unshift(entry);
+    if (this.recentDocuments.length > 5) {
+      this.recentDocuments.length = 5;
+    }
+    this.saveRecentDocs();
+  },
+
+  saveRecentDocs() {
+    try {
+      localStorage.setItem(this.RECENT_KEY, JSON.stringify(this.recentDocuments));
+    } catch (e) {
+      console.warn('Unable to save recent documents to localStorage', e);
+    }
+  },
+
+  loadRecentDocs() {
+    try {
+      const raw = localStorage.getItem(this.RECENT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        this.recentDocuments = parsed
+          .filter(doc => doc && typeof doc.name === 'string' && typeof doc.content === 'string')
+          .slice(0, 5);
+      }
+    } catch (e) {
+      console.warn('Unable to load recent documents from localStorage', e);
+    }
+  },
+
   updateCursorPos() {
     const val = this.content;
     const pos = this.editor ? this.editor.selectionStart : 0;
@@ -126,5 +171,6 @@ export const State = {
     } catch (e) {
       console.warn('Unable to read from localStorage', e);
     }
+    this.loadRecentDocs();
   }
 };

@@ -725,6 +725,101 @@
       min-width: 40px;
     }
 
+    #help-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 23, 0.86);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    #help-overlay.open {
+      display: flex;
+    }
+
+    .help-panel {
+      width: min(620px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      color: var(--text);
+      position: relative;
+    }
+
+    .help-panel h2 {
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+      letter-spacing: 0.03em;
+    }
+
+    .help-list {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .help-list li {
+      background: var(--surface2);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .help-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .help-list-item small {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .recent-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .recent-actions button {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 4px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .help-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      border: none;
+      background: none;
+      color: var(--text);
+      font-size: 24px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
     mark.find-mark {
       background: var(--accent);
       color: #fff;
@@ -814,6 +909,8 @@
       <div class="toolbar-sep"></div>
 
       <button class="tb-btn" id="find-toggle-btn" title="Find & Replace (Ctrl+F)">&#128269; Find</button>
+      <button class="tb-btn" id="help-open-btn" title="Keyboard shortcuts">?</button>
+      <button class="tb-btn" id="recent-btn" title="Open recent document">Recent</button>
       <button class="tb-btn" id="open-btn" title="Upload a saved Markdown file">Upload</button>
       <button class="tb-btn" id="clear-btn" style="color:var(--text-dim);">&#10006; Clear</button>
     </div>
@@ -849,6 +946,7 @@
         style="font-size:16px;padding:4px 10px;">&#9790;</button>
       <button class="copy-btn" id="copy-md-btn" type="button">Copy MD</button>
       <button class="copy-btn" id="copy-html-btn" type="button">Copy HTML</button>
+      <button class="copy-btn" id="save-as-btn" type="button" title="Save as">Save As</button>
       <button class="copy-btn" id="save-btn"
         style="background:var(--surface2);color:var(--accent);border:1px solid var(--border);">&#11123; Save</button>
     </div>
@@ -883,6 +981,30 @@
       <button class="find-action-btn" id="replace-all-btn">Replace All</button>
     </div>
     <button class="find-close" style="margin-left:auto;">&#215;</button>
+  </div>
+
+  <div id="help-overlay" class="help-overlay">
+    <div class="help-panel">
+      <button class="help-close" id="help-close-btn" aria-label="Close shortcuts">&times;</button>
+      <h2>Keyboard Shortcuts</h2>
+      <ul class="help-list">
+        <li><strong>Ctrl+F</strong> / <strong>Cmd+F</strong>: Open Find</li>
+        <li><strong>Ctrl+S</strong> / <strong>Cmd+S</strong>: Save and download</li>
+        <li><strong>Ctrl+Shift+S</strong>: Save as</li>
+        <li><strong>Ctrl+Z</strong>: Undo</li>
+        <li><strong>Ctrl+Shift+Z</strong> or <strong>Ctrl+Y</strong>: Redo</li>
+        <li><strong>Tab</strong>: Insert indent at cursor</li>
+      </ul>
+      <p>Use the toolbar for formatting buttons, upload, and export actions.</p>
+    </div>
+  </div>
+  <div id="recent-overlay" class="help-overlay">
+    <div class="help-panel">
+      <button class="help-close" id="recent-close-btn" aria-label="Close recent documents">&times;</button>
+      <h2>Recent Documents</h2>
+      <ul id="recent-list" class="help-list"></ul>
+      <div id="recent-empty" style="color:var(--text-muted);font-size:0.95rem;padding:8px 0;">No recent documents found.</div>
+    </div>
   </div>
 
   <div id="workspace">

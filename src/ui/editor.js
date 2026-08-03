@@ -79,14 +79,18 @@ export function setupEditor() {
       e.preventDefault();
       State.redo();
     }
+    if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      if (e.shiftKey) {
+        saveAs();
+      } else {
+        saveContent();
+        downloadFile();
+      }
+    }
     if (e.key === 'f' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       window.dispatchEvent(new CustomEvent('toggleFind'));
-    }
-    if (e.key === 's' && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      saveContent();
-      downloadFile();
     }
   }
 }
@@ -198,16 +202,27 @@ export function clearEditor() {
   window.dispatchEvent(new CustomEvent('statsUpdated', { detail: State.stats }));
 }
 
-export function downloadFile() {
-  const blob = new Blob([State.content], { type: 'text/markdown' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+function getDefaultFilename() {
   const now = new Date();
   const stamp = now.getFullYear() + '-' +
     String(now.getMonth() + 1).padStart(2, '0') + '-' +
     String(now.getDate()).padStart(2, '0');
-  a.download = `document-${stamp}.md`;
+  return `document-${stamp}.md`;
+}
+
+export function downloadFile(filename) {
+  const blob = new Blob([State.content], { type: 'text/markdown' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename || getDefaultFilename();
   a.click();
+  State.addRecentDocument(a.download, State.content);
+}
+
+export function saveAs() {
+  const filename = prompt('Save as filename:', getDefaultFilename());
+  if (!filename) return;
+  downloadFile(filename.endsWith('.md') ? filename : `${filename}.md`);
 }
 
 export function copyHTML() {
@@ -237,8 +252,18 @@ export function openFile() {
       editor.value = e.target.result;
       editor.dispatchEvent(new Event('input'));
       State.pushHistory(true);
+      State.addRecentDocument(file.name, editor.value);
     };
     reader.readAsText(file);
   });
   input.click();
+}
+
+export function openRecent(doc) {
+  if (!doc || typeof doc.content !== 'string') return;
+  const editor = State.editor;
+  editor.value = doc.content;
+  editor.dispatchEvent(new Event('input'));
+  State.pushHistory(true);
+  State.addRecentDocument(doc.name || 'Recent Document', doc.content);
 }
