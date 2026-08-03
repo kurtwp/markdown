@@ -25,3 +25,45 @@ desktop.ini
 # Build / local environment
 /dist/
 /build/
+
+# Environment files
+.env
+.env.*
+
+# Python virtual envs and caches (some contributors may use Python tools)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Editor & IDE
+.history/
+*.sublime-workspace
+*.sublime-project
+# JetBrains
+.idea/
+
+# Misc caches
+.cache/
+.parcel-cache/
+.next/
+.nuxt/
+.cache-loader/
+
+# Coverage and test artifacts
+coverage/
+.coverage
+lcov-report/
+
+# Storybook and devtool caches
+.storybook/
+
+# OS temporary
+ehthumbs.db
+Icon?
+
+# local exported files
+*.zip
+*.tar.gz
