@@ -4,16 +4,21 @@ export function setupFindbar() {
   let findMatches = [];
   let findIndex = -1;
 
+  const findInput = document.getElementById('find-input');
+  const findCountLbl = document.getElementById('find-count-lbl');
+  const editor = State.editor || document.getElementById('editor');
+
+  if (!findInput || !editor) {
+    return;
+  }
+
   const toggleFindBar = () => {
     const bar = document.getElementById('find-bar');
     if (!bar) return;
     bar.classList.toggle('open');
     if (bar.classList.contains('open')) {
-      const findInput = document.getElementById('find-input');
-      if (findInput) {
-        findInput.focus();
-        findInput.select();
-      }
+      findInput.focus();
+      findInput.select();
     }
   };
 
@@ -25,15 +30,15 @@ export function setupFindbar() {
   }
 
   function doFind(focusEditor = false, minIndexToFind = -1) {
-    const q = document.getElementById('find-input').value;
-    const ed = State.editor;
-    const lbl = document.getElementById('find-count-lbl');
+    const q = findInput.value;
+    const ed = State.editor || editor;
+    const lbl = findCountLbl;
     findMatches = [];
     
-    if (!q) { 
-      if (lbl) lbl.textContent = ''; 
+    if (!q || !ed) {
+      if (lbl) lbl.textContent = '';
       findIndex = -1;
-      return; 
+      return;
     }
     
     let i = 0;
@@ -78,7 +83,6 @@ export function setupFindbar() {
     }
   }
 
-  const findInput = document.getElementById('find-input');
   if (findInput) {
     findInput.addEventListener('input', () => {
       findIndex = -1; // Reset when search query changes

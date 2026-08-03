@@ -116,5 +116,7 @@ function copyMarkdown() {
     const orig = btn.textContent;
     btn.textContent = '✓ Copied!';
     setTimeout(() => btn.textContent = orig, 1500);
+  }).catch(() => {
+    console.warn('Unable to copy Markdown to clipboard.');
   });
 }

@@ -22,6 +22,7 @@ export const State = {
     this.editor = editorEl;
     this.preview = previewEl;
     this.load();
+    this.updateStats();
     this.pushHistory(true);
   },
 

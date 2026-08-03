@@ -1,11 +1,16 @@
 export function setupStatusbar() {
   window.addEventListener('statsUpdated', (e) => {
     const stats = e.detail;
-    document.getElementById('stat-words').textContent = stats.words;
-    document.getElementById('stat-lines').textContent = stats.lines;
-    document.getElementById('stat-chars').textContent = stats.chars;
-    document.getElementById('stat-ln').textContent = stats.ln;
-    document.getElementById('stat-col').textContent = stats.col;
+    const wordsEl = document.getElementById('stat-words');
+    const linesEl = document.getElementById('stat-lines');
+    const charsEl = document.getElementById('stat-chars');
+    const lnEl = document.getElementById('stat-ln');
+    const colEl = document.getElementById('stat-col');
+    if (wordsEl) wordsEl.textContent = stats.words;
+    if (linesEl) linesEl.textContent = stats.lines;
+    if (charsEl) charsEl.textContent = stats.chars;
+    if (lnEl) lnEl.textContent = stats.ln;
+    if (colEl) colEl.textContent = stats.col;
 
     // Reading time: ~200 wpm
     const mins = Math.max(1, Math.round(stats.words / 200));

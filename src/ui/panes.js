@@ -6,6 +6,10 @@ export function setupPanes() {
   const previewPane = document.getElementById('preview-pane');
   const workspace = document.getElementById('workspace');
 
+  if (!divider || !editorPane || !previewPane || !workspace) {
+    return;
+  }
+
   let dragging = false, startX, startEditorW;
 
   divider.addEventListener('mousedown', e => {

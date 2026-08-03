@@ -96,12 +96,13 @@ export function insertAround(before, after) {
   const start = editor.selectionStart;
   const end = editor.selectionEnd;
   const sel = editor.value.substring(start, end);
-  const replacement = before + (sel || 'text') + after;
+  const placeholder = sel || 'text';
+  const replacement = before + placeholder + after;
   editor.setRangeText(replacement, start, end, 'select');
   editor.focus();
   if (start === end) {
     editor.selectionStart = start + before.length;
-    editor.selectionEnd = start + before.length + 4;
+    editor.selectionEnd = start + before.length + placeholder.length;
   }
   editor.dispatchEvent(new Event('input'));
   State.pushHistory(true);
@@ -218,6 +219,8 @@ export function copyHTML() {
     const orig = btn.textContent;
     btn.textContent = '✓ Copied!';
     setTimeout(() => btn.textContent = orig, 1500);
+  }).catch(() => {
+    console.warn('Unable to copy HTML to clipboard.');
   });
 }
 
