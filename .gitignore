@@ -67,3 +67,13 @@ Icon?
 # local exported files
 *.zip
 *.tar.gz
+
+# Personal shell and user config files (should not be committed)
+.bashrc
+.bash_profile
+.profile
+.zshrc
+.zprofile
+.gitconfig
+.ripgreprc
+.mcp.json
