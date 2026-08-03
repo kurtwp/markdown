@@ -725,6 +725,13 @@
       min-width: 40px;
     }
 
+    mark.find-mark {
+      background: var(--accent);
+      color: #fff;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
     .find-sep {
       width: 1px;
       height: 20px;
@@ -855,6 +862,19 @@
       <button class="find-action-btn" id="find-prev-btn">&#8593;</button>
       <button class="find-action-btn" id="find-next-btn">&#8595;</button>
     </div>
+    <div class="find-row">
+      <label style="font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:center;">
+        <input type="checkbox" id="find-case-chk" /> Case
+      </label>
+      <label style="font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:center;">
+        <input type="checkbox" id="find-whole-chk" /> Whole
+      </label>
+      <label style="font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:center;">
+        <input type="checkbox" id="find-regex-chk" /> Regex
+      </label>
+      <label style="font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:center;">
+        <input type="checkbox" id="find-highlight-preview-chk" /> Highlight in Preview
+      </label>
     <div class="find-sep"></div>
     <div class="find-row">
       <span style="color:var(--text-muted);font-size:12px;min-width:52px;">Replace:</span>

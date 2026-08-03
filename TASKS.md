@@ -12,10 +12,11 @@
 
 ## Medium priority (useful UX improvements)
 5. Improve find/replace:
-   - case-sensitive mode
-   - whole-word matching
-   - regex option
-   - highlight all matches
+5. Improve find/replace: (completed)
+    - case-sensitive mode
+    - whole-word matching
+    - regex option
+    - highlight matches in preview
 6. Add keyboard shortcut help or a shortcuts overlay.
 7. Add save-as and open-recent file support.
 8. Persist theme and font preferences more reliably.

@@ -8,6 +8,11 @@ export function setupFindbar() {
   const findCountLbl = document.getElementById('find-count-lbl');
   const editor = State.editor || document.getElementById('editor');
 
+  const caseChk = document.getElementById('find-case-chk');
+  const wholeChk = document.getElementById('find-whole-chk');
+  const regexChk = document.getElementById('find-regex-chk');
+  const highlightPreviewChk = document.getElementById('find-highlight-preview-chk');
+
   if (!findInput || !editor) {
     return;
   }
@@ -34,32 +39,64 @@ export function setupFindbar() {
     const ed = State.editor || editor;
     const lbl = findCountLbl;
     findMatches = [];
-    
+
     if (!q || !ed) {
       if (lbl) lbl.textContent = '';
       findIndex = -1;
       return;
     }
-    
-    let i = 0;
-    const lowerVal = ed.value.toLowerCase();
-    const lowerQ = q.toLowerCase();
-    
-    while ((i = lowerVal.indexOf(lowerQ, i)) !== -1) {
-      findMatches.push(i);
-      i += q.length;
+    // Build search regex according to options
+    const isRegex = !!(regexChk && regexChk.checked);
+    const caseSensitive = !!(caseChk && caseChk.checked);
+    const wholeWord = !!(wholeChk && wholeChk.checked);
+
+    let pattern;
+    if (isRegex) {
+      pattern = q;
+    } else {
+      // Escape literal
+      pattern = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    if (wholeWord) {
+      pattern = `\\b(?:${pattern})\\b`;
+    }
+
+    const flags = `g${caseSensitive ? '' : 'i'}`;
+    let re;
+    try {
+      re = new RegExp(pattern, flags);
+    } catch (err) {
+      // Invalid regex
+      if (lbl) lbl.textContent = 'Invalid regex';
+      findIndex = -1;
+      return;
+    }
+
+    const text = ed.value;
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      findMatches.push({ index: m.index, length: m[0].length });
+      // Avoid zero-length match infinite loop
+      if (re.lastIndex === m.index) re.lastIndex = m.index + 1;
     }
     
     if (findMatches.length) {
       if (minIndexToFind !== -1) {
-        findIndex = findMatches.findIndex(m => m >= minIndexToFind);
+        findIndex = findMatches.findIndex(m => m.index >= minIndexToFind);
         if (findIndex === -1) findIndex = 0;
       } else if (findIndex === -1 || findIndex >= findMatches.length) {
         findIndex = 0;
       }
       
       if (lbl) lbl.textContent = `${findIndex + 1}/${findMatches.length}`;
-      highlightMatch(ed, q.length, focusEditor);
+      highlightMatch(ed, findMatches[findIndex].length, focusEditor);
+      // Update preview highlights if enabled
+      if (highlightPreviewChk && highlightPreviewChk.checked) {
+        highlightPreviewMatches(re);
+      } else {
+        clearPreviewHighlights();
+      }
     } else {
       findIndex = -1;
       if (lbl) lbl.textContent = '0/0';
@@ -67,8 +104,10 @@ export function setupFindbar() {
   }
 
   function highlightMatch(ed, len, focusEditor = true) {
-    const idx = findMatches[findIndex];
-    if (idx === undefined) return;
+    const m = findMatches[findIndex];
+    if (!m) return;
+    const idx = m.index;
+    len = m.length;
     
     const lbl = document.getElementById('find-count-lbl');
     if (lbl) lbl.textContent = `${findIndex + 1}/${findMatches.length}`;
@@ -115,9 +154,8 @@ export function setupFindbar() {
   if (findPrevBtn) {
     findPrevBtn.addEventListener('click', () => {
       if (!findMatches.length) return;
-      const q = document.getElementById('find-input').value;
       findIndex = (findIndex - 1 + findMatches.length) % findMatches.length;
-      highlightMatch(State.editor, q.length, true);
+      highlightMatch(State.editor, findMatches[findIndex].length, true);
     });
   }
 
@@ -125,9 +163,8 @@ export function setupFindbar() {
   if (findNextBtn) {
     findNextBtn.addEventListener('click', () => {
       if (!findMatches.length) return;
-      const q = document.getElementById('find-input').value;
       findIndex = (findIndex + 1) % findMatches.length;
-      highlightMatch(State.editor, q.length, true);
+      highlightMatch(State.editor, findMatches[findIndex].length, true);
     });
   }
 
@@ -137,13 +174,15 @@ export function setupFindbar() {
       const q = document.getElementById('find-input').value;
       const r = document.getElementById('replace-input').value;
       if (!q || !findMatches.length) return;
-      
+
       const ed = State.editor;
-      const idx = findMatches[findIndex] ?? findMatches[0];
-      
-      ed.setRangeText(r, idx, idx + q.length, 'end');
+      const match = findMatches[findIndex] ?? findMatches[0];
+      const idx = match.index;
+      const len = match.length;
+
+      ed.setRangeText(r, idx, idx + len, 'end');
       ed.dispatchEvent(new Event('input'));
-      
+
       // Find the next occurrence strictly after the inserted text to avoid infinite loops
       const minNextIndex = idx + r.length;
       doFind(true, minNextIndex);
@@ -156,21 +195,93 @@ export function setupFindbar() {
       const q = document.getElementById('find-input').value;
       const r = document.getElementById('replace-input').value;
       if (!q) return;
-      
+
       const ed = State.editor;
-      
-      // Case-insensitive regex replacement for Replace All
-      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(escapedQ, 'gi');
-      ed.value = ed.value.replace(regex, r);
-      
+
+      // Build regex according to options (reuse same rules as searching)
+      const isRegex = !!(regexChk && regexChk.checked);
+      const caseSensitive = !!(caseChk && caseChk.checked);
+      const wholeWord = !!(wholeChk && wholeChk.checked);
+
+      let pattern;
+      if (isRegex) {
+        pattern = q;
+      } else {
+        pattern = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      if (wholeWord) {
+        pattern = `\\b(?:${pattern})\\b`;
+      }
+
+      const flags = `g${caseSensitive ? '' : 'i'}`;
+      let re;
+      try {
+        re = new RegExp(pattern, flags);
+      } catch (err) {
+        return;
+      }
+
+      ed.value = ed.value.replace(re, r);
+
       ed.dispatchEvent(new Event('input'));
-      
+
       doFind(false);
     });
   }
 
   const findCloseBtn = document.querySelector('.find-close');
+  
+  // Preview highlight helpers
+  function clearPreviewHighlights() {
+    const preview = document.getElementById('preview');
+    if (!preview) return;
+    // Remove any mark elements we previously inserted
+    const marks = preview.querySelectorAll('mark.find-mark');
+    marks.forEach(m => {
+      const parent = m.parentNode;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+      parent.normalize && parent.normalize();
+    });
+  }
+
+  function highlightPreviewMatches(re) {
+    clearPreviewHighlights();
+    const preview = document.getElementById('preview');
+    if (!preview) return;
+
+    // Walk text nodes and replace matches with <mark class="find-mark">wrapped</mark>
+    const walker = document.createTreeWalker(preview, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(textNode => {
+      const parent = textNode.parentNode;
+      const text = textNode.nodeValue;
+      let lastIndex = 0;
+      let m;
+      const frag = document.createDocumentFragment();
+      re.lastIndex = 0;
+      let found = false;
+      while ((m = re.exec(text)) !== null) {
+        found = true;
+        const before = text.slice(lastIndex, m.index);
+        if (before) frag.appendChild(document.createTextNode(before));
+        const mark = document.createElement('mark');
+        mark.className = 'find-mark';
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        lastIndex = m.index + m[0].length;
+        if (re.lastIndex === m.index) re.lastIndex = m.index + 1;
+      }
+      if (found) {
+        const after = text.slice(lastIndex);
+        if (after) frag.appendChild(document.createTextNode(after));
+        parent.replaceChild(frag, textNode);
+      }
+    });
+  }
   if (findCloseBtn) {
     findCloseBtn.addEventListener('click', () => {
       const bar = document.getElementById('find-bar');
