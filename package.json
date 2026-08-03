@@ -1,0 +1,11 @@
+{
+  "name": "markdown-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "lint": "node --check src/state.js src/ui/editor.js src/ui/toolbar.js src/ui/findbar.js src/ui/panes.js src/ui/statusbar.js",
+    "test": "npm run lint"
+  }
+}

@@ -1,0 +1,27 @@
+# Node and package manager artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# VS Code workspace settings and local IDE files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
+*~
+*.bak
+
+# Logs
+*.log
+
+# Build / local environment
+/dist/
+/build/
