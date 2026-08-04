@@ -22,23 +22,31 @@ A clean, fast Markdown editor that renders **live** as you type. Now modularized
 *Start editing to replace this content.*
 `;
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapApp() {
   const editorEl = document.getElementById('editor');
   const previewEl = document.getElementById('preview');
 
-  // Initialize State
+  if (!editorEl || !previewEl) {
+    console.error('Editor or preview element is missing.');
+    return;
+  }
+
   State.init(editorEl, previewEl);
   if (!State.content) {
     State.content = STARTER;
   }
 
-  // Setup UI Components
   setupEditor();
   setupToolbar();
   setupPanes();
   setupStatusbar();
   setupFindbar();
 
-  // Initial render
   window.dispatchEvent(new CustomEvent('statsUpdated', { detail: State.stats }));
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}
