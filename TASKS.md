@@ -40,3 +40,4 @@
 ## Notes
 - The current repo is already on GitHub, so these tasks can be tracked in `TASKS.md` and implemented incrementally.
 - Keep the repository focused on source files and avoid committing local environment or personal configuration files.
+- Current feature work is complete and deployed; remaining items are future enhancements.
