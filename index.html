@@ -1038,8 +1038,10 @@
     const basePath = window.location.href.endsWith('/')
       ? window.location.href
       : `${window.location.href}/`;
+    const cacheBuster = 'v1';
+    const importModule = (src) => import(new URL(`${src}?cb=${cacheBuster}`, basePath));
 
-    import(new URL('src/main.js', basePath)).catch((error) => {
+    importModule('src/main.js').catch((error) => {
       console.error('Failed to load the Markdown editor app:', error);
       const banner = document.createElement('div');
       banner.textContent = 'Failed to load the Markdown editor. Check the console for details.';
