@@ -216,21 +216,3 @@ function copyMarkdown() {
     }
   });
 }
-
-function copyHTML() {
-  const preview = document.getElementById('preview');
-  if (!preview) return;
-  navigator.clipboard.writeText(preview.innerHTML).then(() => {
-    const btn = document.getElementById('copy-menu-btn') || document.getElementById('copy-html-btn');
-    if (!btn) return;
-    const orig = btn.textContent;
-    btn.textContent = '✓ Copied!';
-    setTimeout(() => btn.textContent = orig, 1500);
-  }).catch(() => {
-    try {
-      prompt('Copy the rendered HTML below:', preview.innerHTML);
-    } catch (e) {
-      console.warn('Unable to copy HTML to clipboard.', e);
-    }
-  });
-}
