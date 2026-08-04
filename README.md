@@ -81,8 +81,8 @@ python3 -m http.server 4173
 
 ## 📜 License
 This project is licensed for free non-commercial use under the terms of the
-LICENSE file. If you want to use this software in a commercial product or
-service, please contact the author to discuss a commercial license.
+LICENSE file. For commercial use, please contact the author to discuss a
+separate commercial license.
 
 ---
 ## 📫 Contact
